@@ -1,137 +1,194 @@
 
-# Product Management System
+from dataclasses import dataclass, asdict
 
-print("================================")
-print("       PRODUCT DASHBOARD")
-print("================================")
 
-# LAMBDA FUNCTION
-
+# Lambda function
 calculate_total = lambda price, quantity: price * quantity
 
-# Empty list to store product records
-products = []
+
+# Dataclass
+@dataclass
+class Product:
+    name: str
+    price: float
+    quantity: int
+    total: float
 
 
-# Function 1: Accept product details
+# Function to accept valid price
+def get_price():
 
-def get_product_details():
+    while True:
+        try:
+            price = float(input("Enter Product Price: "))
 
-    name = input("Enter Product Name: ")
-    price = float(input("Enter Product Price: "))
-    quantity = int(input("Enter Product Quantity: "))
+            if price < 0:
+                print("Price cannot be negative.")
+            else:
+                return price
 
-    # Create dictionary
-    product_record = {}
-
-    product_record["name"] = name
-    product_record["price"] = price
-    product_record["quantity"] = quantity
-
-    return product_record
+        except ValueError:
+            print("Invalid input! Enter a number.")
 
 
-# Function 2: Calculate total price
+# Function to accept valid quantity
+def get_quantity():
 
-def calculate_price(product_record):
+    while True:
+        try:
+            quantity = int(input("Enter Product Quantity: "))
 
-    total = calculate_total(
-        product_record["price"],
-        product_record["quantity"]
-    )
+            if quantity < 0:
+                print("Quantity cannot be negative.")
+            else:
+                return quantity
 
-    product_record["total"] = total
+        except ValueError:
+            print("Invalid input! Enter a valid integer.")
 
 
-# Function 3: Display all product records
+# Function to add product
+def add_product(products):
 
-def display_products():
+    print("\n--- ADD PRODUCT DETAILS ---")
 
-    if len(products) == 0:
-        print("\nNo Product Records Available.")
+    name = input("Enter Product Name: ").strip()
+
+    if not name:
+        print("Product name cannot be empty.")
         return
 
-    print("\n========== PRODUCT RECORDS ==========")
+    price = get_price()
 
-    for p in products:
+    quantity = get_quantity()
 
-        print("\nProduct Name:", p["name"])
-        print("Product Price:", p["price"])
-        print("Product Quantity:", p["quantity"])
-        print("Total Price:", p["total"])
+    total = calculate_total(price, quantity)
 
-        print("--------------------------------")
+    product = Product(
+        name,
+        price,
+        quantity,
+        total
+    )
+
+    products.append(product)
+
+    print("\nProduct Record Added Successfully!")
 
 
-# Function 4: Search product using name
+# Function to display one product
+def display_product(product):
 
-def search_product():
+    print("\nProduct Name:", product.name)
+    print("Product Price:", product.price)
+    print("Product Quantity:", product.quantity)
+    print("Total Price:", product.total)
 
-    search_name = input("Enter Product Name to Search: ")
+    print("-" * 50)
 
-    found = False
 
-    for p in products:
+# Function to display all products
+def display_products(products):
 
-        if p["name"].lower() == search_name.lower():
+    print("\n--- ALL PRODUCT RECORDS ---")
+
+    if not products:
+        print("No Product Records Available.")
+        return
+
+    for product in products:
+        display_product(product)
+
+
+# Function to search product
+def search_product(products):
+
+    search_name = input("\nEnter Product Name to Search: ").strip()
+
+    for product in products:
+
+        if product.name.lower() == search_name.lower():
 
             print("\nProduct Found!")
-            print("Product Name:", p["name"])
-            print("Product Price:", p["price"])
-            print("Product Quantity:", p["quantity"])
-            print("Total Price:", p["total"])
+            display_product(product)
+            return
 
-            found = True
-            break
-
-    if not found:
-        print("Product Record Not Found.")
+    print("Product Record Not Found.")
 
 
-# Function 5: Main Menu
+# Function to display product summary
+def product_summary(products):
 
+    if not products:
+        print("No Product Records Available.")
+        return
+
+    total_products = len(products)
+
+    total_quantity = sum(
+        product.quantity for product in products
+    )
+
+    total_value = sum(
+        product.total for product in products
+    )
+
+    highest_product = max(
+        products,
+        key=lambda product: product.total
+    )
+
+    print("\n--- PRODUCT SUMMARY ---")
+
+    print("Total Products:", total_products)
+    print("Total Quantity:", total_quantity)
+    print("Total Product Value:", total_value)
+
+    print("\nHighest Value Product:")
+    print("Name:", highest_product.name)
+    print("Value:", highest_product.total)
+
+
+# Main function
 def main():
+
+    products = []
 
     while True:
 
-        print("\n========== PRODUCT DASHBOARD MENU ==========")
+        print("\n" + "=" * 50)
+        print("              PRODUCT DASHBOARD")
+        print("           Product Management System")
+        print("=" * 50)
+
         print("1. Add Product Record")
         print("2. Display All Product Records")
         print("3. Search Product Record")
-        print("4. Exit")
+        print("4. Display Product Summary")
+        print("5. Exit")
 
-        choice = input("Enter Your Choice: ")
+        choice = input("\nEnter Your Choice: ").strip()
 
         if choice == "1":
-
-            print("\nEnter Product Details")
-
-            product_record = get_product_details()
-
-            calculate_price(product_record)
-
-            products.append(product_record)
-
-            print("\nProduct Record Added Successfully!")
+            add_product(products)
 
         elif choice == "2":
-
-            display_products()
+            display_products(products)
 
         elif choice == "3":
-
-            search_product()
+            search_product(products)
 
         elif choice == "4":
+            product_summary(products)
 
+        elif choice == "5":
             print("\nThank You for Using Product Dashboard!")
             break
 
         else:
+            print("Invalid Choice! Please Select 1 to 5.")
 
-            print("\nInvalid Choice! Please Select 1 to 4.")
 
-
-# Calling Main Function
-
-main()
+# Program execution
+if __name__ == "__main__":
+    main()
